@@ -1,7 +1,13 @@
-# ShaderForge WebGL2 Studio & SoundSprite Indie FX Synth
+# shaderforge-webgl2-studio
 
-Zero-dependency procedural **WebGL2 GLSL VFX Playground** and **WebAudio 44.1kHz Game SFX Synthesizer** for Three.js, Godot 4, and HTML5 indie game developers.
+Browser-based WebGL2 GLSL fragment shader playground and WebAudio 44.1kHz WAV SFX generator, written with zero runtime dependencies.
 
-- **Try Live WebGL2 Shader Studio**: [https://indieforge-store.hoaicoder0503.workers.dev/demo/shaderforge](https://indieforge-store.hoaicoder0503.workers.dev/demo/shaderforge)
-- **Try Live WebAudio WAV SFX Synth**: [https://indieforge-store.hoaicoder0503.workers.dev/demo/soundsprite](https://indieforge-store.hoaicoder0503.workers.dev/demo/soundsprite)
-- **Commercial Pro Bundles (Three.js ES Modules, Godot 4 Headers & 100 Pre-Mastered 44.1kHz WAV SFX)**: [https://indieforge-store.hoaicoder0503.workers.dev](https://indieforge-store.hoaicoder0503.workers.dev)
+Demos:
+- WebGL2 shader playground: https://indieforge-store.hoaicoder0503.workers.dev/demo/shaderforge
+- WebAudio SFX synth: https://indieforge-store.hoaicoder0503.workers.dev/demo/soundsprite
+
+Full bundles (Three.js ES modules, Godot 4 ports, and 100 pre-rendered 44.1kHz WAV sound effects) are hosted at https://indieforge-store.hoaicoder0503.workers.dev.
+
+## License
+
+MIT
