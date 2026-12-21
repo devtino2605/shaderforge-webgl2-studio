@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ShaderForge WebGL2 Studio — Live Interactive Preview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: #0b0e14; color: #e6edf3; display: grid; grid-template-columns: 300px 1fr; height: 100vh; overflow: hidden; }
+  aside { background: #121722; border-right: 1px solid #232c3d; padding: 14px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+  h1 { font-size: 15px; color: #00e5ff; letter-spacing: 0.4px; }
+  .sub { font-size: 11px; color: #8b949e; }
+  label { font-size: 11px; color: #9fb0c7; display: flex; justify-content: space-between; margin-top: 4px; }
+  select, input[type=range], button { width: 100%; background: #1b2333; color: #fff; border: 1px solid #2f3d57; border-radius: 6px; padding: 7px; font-size: 12px; }
+  .colors { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  input[type=color] { width: 100%; height: 32px; border: none; background: none; cursor: pointer; }
+  button { background: linear-gradient(135deg, #00b4d8, #0077b6); border: none; font-weight: 600; cursor: pointer; margin-top: 4px; }
+  button:hover { filter: brightness(1.12); }
+  pre { background: #090c10; border: 1px solid #1f2736; border-radius: 6px; padding: 8px; font-family: ui-monospace, monospace; font-size: 10px; color: #7ee787; overflow: auto; flex: 1; max-height: 220px; }
+  main { position: relative; display: flex; align-items: center; justify-content: center; background: #06080c; }
+  canvas { width: 100%; height: 100%; display: block; }
+  .hud { position: absolute; top: 12px; right: 14px; background: rgba(11,14,20,0.82); border: 1px solid #28344a; padding: 6px 10px; border-radius: 6px; font-size: 11px; color: #00e5ff; }
+</style>
+</head>
+<body>
+<aside>
+  <div>
+    <h1>SHADERFORGE WEBGL2 STUDIO</h1>
+    <div class="sub">8 Procedural VFX Shaders • Three.js + Godot 4 Ready</div>
+  </div>
+  <label>Preset Shader</label>
+  <select id="preset"></select>
+  <label><span>Speed</span><span id="vSpeed">1.0</span></label>
+  <input type="range" id="speed" min="0.1" max="3.0" step="0.05" value="1.0">
+  <label><span>Intensity</span><span id="vInt">1.2</span></label>
+  <input type="range" id="intensity" min="0.3" max="2.5" step="0.05" value="1.2">
+  <div class="colors">
+    <div><label>Primary</label><input type="color" id="colA" value="#00e5ff"></div>
+    <div><label>Secondary</label><input type="color" id="colB" value="#7b2cbf"></div>
+  </div>
+  <button id="exportBtn">Export Active .GLSL Snippet</button><a href="https://indieforge-store.hoaicoder0503.workers.dev" target="_blank" style="display:block;text-align:center;text-decoration:none;background:#4af699;color:#06120c;padding:8px;border-radius:6px;font-size:12px;font-weight:700;margin-top:4px">Get Three.js + Godot 4 Pro Pack ($5.94)</a>
+  <label>Live Fragment Source (GLSL ES 3.0)</label>
+  <pre id="codeView"></pre>
+</aside>
+<main>
+  <canvas id="glCanvas"></canvas>
+  <div class="hud" id="fpsHud">60 FPS • WebGL2</div>
+</main>
+<script>
+const LIB = {"hex_energy_shield": {"title": "Hex Energy Shield", "glsl": "#version 300 es\nprecision highp float;\nout vec4 fragColor;\nin vec2 vUv;\nuniform float uTime;\nuniform float uSpeed;\nuniform float uIntensity;\nuniform vec3 uColorA;\nuniform vec3 uColorB;\n\nfloat hexDist(vec2 p) {\n    p = abs(p);\n    return max(dot(p, normalize(vec2(1.0, 1.7320508))), p.x);\n}\n\nvec4 hexCoords(vec2 uv) {\n    vec2 r = vec2(1.0, 1.7320508);\n    vec2 h = r * 0.5;\n    vec2 a = mod(uv, r) - h;\n    vec2 b = mod(uv - h, r) - h;\n    vec2 gv = dot(a, a) < dot(b, b) ? a : b;\n    float edge = 0.5 - hexDist(gv);\n    vec2 id = uv - gv;\n    return vec4(gv.x, gv.y, edge, length(id));\n}\n\nvoid main() {\n    vec2 centered = (vUv - 0.5) * 2.0;\n    float r = length(centered);\n    vec4 hc = hexCoords(centered * (6.0 + uIntensity * 3.0));\n    float pulse = 0.5 + 0.5 * sin(hc.w * 1.4 - uTime * uSpeed * 3.0);\n    float edgeLine = smoothstep(0.08, 0.01, hc.z);\n    float fresnel = smoothstep(0.15, 0.92, r) * smoothstep(1.02, 0.88, r);\n    vec3 col = mix(uColorA, uColorB, pulse) * (edgeLine * 0.85 + fresnel * 1.6) * uIntensity;\n    float alpha = clamp((edgeLine * 0.65 + fresnel) * smoothstep(1.0, 0.85, r), 0.0, 1.0);\n    fragColor = vec4(col, max(alpha, 0.12));\n}\n"}, "plasma_fireball": {"title": "Plasma Fireball Core", "glsl": "#version 300 es\nprecision highp float;\nout vec4 fragColor;\nin vec2 vUv;\nuniform float uTime;\nuniform float uSpeed;\nuniform float uIntensity;\nuniform vec3 uColorA;\nuniform vec3 uColorB;\n\nfloat hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }\nfloat noise(vec2 p) {\n    vec2 i = floor(p), f = fract(p);\n    vec2 u = f * f * (3.0 - 2.0 * f);\n    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),\n               mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);\n}\nfloat fbm(vec2 p) {\n    float v = 0.0, a = 0.5;\n    for (int i = 0; i < 5; i++) { v += a * noise(p); p *= 2.03; a *= 0.5; }\n    return v;\n}\n\nvoid main() {\n    vec2 p = (vUv - 0.5) * 2.4;\n    float d = length(p);\n    float t = uTime * uSpeed;\n    float n = fbm(p * 3.2 - vec2(0.0, t * 1.8)) + 0.5 * fbm(p * 6.5 + vec2(t, -t * 2.2));\n    float core = smoothstep(0.95, 0.1, d + (n - 0.6) * 0.45 * uIntensity);\n    vec3 col = mix(uColorB, uColorA, clamp(core * 1.3, 0.0, 1.0)) * core * (1.2 + uIntensity);\n    fragColor = vec4(col, 1.0);\n}\n"}, "dissolve_burn": {"title": "Dissolve Burn Edge", "glsl": "#version 300 es\nprecision highp float;\nout vec4 fragColor;\nin vec2 vUv;\nuniform float uTime;\nuniform float uSpeed;\nuniform float uIntensity;\nuniform vec3 uColorA;\nuniform vec3 uColorB;\n\nfloat hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 45758.5453); }\nfloat noise(vec2 p) {\n    vec2 i = floor(p), f = fract(p);\n    f = f * f * (3.0 - 2.0 * f);\n    return mix(mix(hash(i), hash(i + vec2(1,0)), f.x), mix(hash(i + vec2(0,1)), hash(i + vec2(1,1)), f.x), f.y);\n}\n\nvoid main() {\n    float n = 0.65 * noise(vUv * 7.0) + 0.35 * noise(vUv * 19.0);\n    float threshold = 0.5 + 0.42 * sin(uTime * uSpeed * 1.5);\n    float diff = n - threshold;\n    if (diff < 0.0) { fragColor = vec4(0.05, 0.06, 0.09, 1.0); return; }\n    float rim = 1.0 - smoothstep(0.0, 0.06 * uIntensity, diff);\n    vec3 baseSurface = vec3(0.18, 0.22, 0.30) * (0.8 + 0.2 * sin(vUv.x * 30.0));\n    vec3 ember = mix(uColorB, uColorA, rim) * rim * (2.5 * uIntensity);\n    fragColor = vec4(baseSurface + ember, 1.0);\n}\n"}, "water_caustics": {"title": "Stylized Water Caustics", "glsl": "#version 300 es\nprecision highp float;\nout vec4 fragColor;\nin vec2 vUv;\nuniform float uTime;\nuniform float uSpeed;\nuniform float uIntensity;\nuniform vec3 uColorA;\nuniform vec3 uColorB;\n\nvoid main() {\n    vec2 p = vUv * 6.28318;\n    vec2 i = p;\n    float c = 1.0;\n    float t = uTime * uSpeed * 0.85;\n    for (int n = 0; n < 4; n++) {\n        float fn = float(n + 1);\n        i = p + vec2(cos(t - i.x) + sin(t + i.y), sin(t - i.y) + cos(t + i.x));\n        c += 1.0 / length(vec2(p.x / (sin(i.x + t) / 0.015), p.y / (cos(i.y + t) / 0.015)));\n    }\n    c /= 4.0;\n    c = 1.17 - pow(c, 1.4);\n    float caustic = pow(abs(c), 8.0) * uIntensity;\n    vec3 col = mix(uColorB * 0.35, uColorA, clamp(caustic, 0.0, 1.0)) + caustic * 0.25;\n    fragColor = vec4(col, 1.0);\n}\n"}, "crt_retro_monitor": {"title": "CRT Scanline & Curvature", "glsl": "#version 300 es\nprecision highp float;\nout vec4 fragColor;\nin vec2 vUv;\nuniform float uTime;\nuniform float uSpeed;\nuniform float uIntensity;\nuniform vec3 uColorA;\nuniform vec3 uColorB;\n\nvoid main() {\n    vec2 uv = vUv * 2.0 - 1.0;\n    uv *= 1.0 + dot(uv, uv) * 0.12 * uIntensity;\n    vec2 suv = uv * 0.5 + 0.5;\n    if (suv.x < 0.0 || suv.x > 1.0 || suv.y < 0.0 || suv.y > 1.0) {\n        fragColor = vec4(0.02, 0.02, 0.03, 1.0); return;\n    }\n    float grid = step(0.92, fract(suv.x * 16.0)) + step(0.92, fract(suv.y * 12.0 - uTime * uSpeed));\n    float scan = 0.78 + 0.22 * sin(suv.y * 420.0 + uTime * 8.0);\n    float vig = (16.0 * suv.x * suv.y * (1.0 - suv.x) * (1.0 - suv.y));\n    vig = pow(clamp(vig, 0.0, 1.0), 0.25);\n    vec3 scene = mix(uColorB * 0.2, uColorA, clamp(grid, 0.0, 1.0));\n    fragColor = vec4(scene * scan * vig, 1.0);\n}\n"}, "hologram_glitch": {"title": "Sci-Fi Hologram Glitch", "glsl": "#version 300 es\nprecision highp float;\nout vec4 fragColor;\nin vec2 vUv;\nuniform float uTime;\nuniform float uSpeed;\nuniform float uIntensity;\nuniform vec3 uColorA;\nuniform vec3 uColorB;\n\nfloat rand(float n) { return fract(sin(n) * 43758.5453123); }\n\nvoid main() {\n    float t = uTime * uSpeed;\n    float band = floor(vUv.y * 28.0);\n    float jitter = (rand(band + floor(t * 9.0)) - 0.5) * 0.08 * uIntensity * step(0.84, rand(band + floor(t * 4.0)));\n    vec2 uv = vec2(vUv.x + jitter, vUv.y);\n    float ring = smoothstep(0.04, 0.0, abs(length(uv - 0.5) - 0.28));\n    float crossH = smoothstep(0.008, 0.0, abs(uv.x - 0.5)) * step(abs(uv.y - 0.5), 0.36);\n    float scan = 0.65 + 0.35 * sin(uv.y * 240.0 - t * 18.0);\n    vec3 col = mix(uColorB, uColorA, ring + crossH) * scan * (0.45 + 0.9 * (ring + crossH)) * uIntensity;\n    fragColor = vec4(col, 1.0);\n}\n"}, "pixel_dither_poster": {"title": "Bayer 4x4 Retro Dither", "glsl": "#version 300 es\nprecision highp float;\nout vec4 fragColor;\nin vec2 vUv;\nuniform float uTime;\nuniform float uSpeed;\nuniform float uIntensity;\nuniform vec3 uColorA;\nuniform vec3 uColorB;\n\nfloat bayer4(vec2 p) {\n    ivec2 ip = ivec2(mod(p, 4.0));\n    int idx = ip.y * 4 + ip.x;\n    int m[16] = int[16](0,8,2,10, 12,4,14,6, 3,11,1,9, 15,7,13,5);\n    return float(m[idx]) / 16.0;\n}\n\nvoid main() {\n    float pix = max(64.0, 220.0 - uIntensity * 60.0);\n    vec2 puv = floor(vUv * pix) / pix;\n    float wave = 0.5 + 0.5 * sin(length(puv - 0.5) * 14.0 - uTime * uSpeed * 3.0);\n    float threshold = bayer4(floor(vUv * pix));\n    float lit = step(threshold, wave);\n    fragColor = vec4(mix(uColorB * 0.25, uColorA, lit), 1.0);\n}\n"}, "warp_tunnel": {"title": "Hyperspace Warp Tunnel", "glsl": "#version 300 es\nprecision highp float;\nout vec4 fragColor;\nin vec2 vUv;\nuniform float uTime;\nuniform float uSpeed;\nuniform float uIntensity;\nuniform vec3 uColorA;\nuniform vec3 uColorB;\n\nvoid main() {\n    vec2 p = (vUv - 0.5) * 2.0;\n    float r = max(length(p), 0.001);\n    float a = atan(p.y, p.x);\n    float z = 0.35 / r + uTime * uSpeed * 0.8;\n    float streaks = pow(0.5 + 0.5 * sin(a * 12.0 + sin(z * 4.0) * 2.0), 4.0);\n    float rings = 0.5 + 0.5 * sin(z * 16.0);\n    vec3 col = mix(uColorB, uColorA, streaks) * (streaks * rings) * smoothstep(0.04, 0.45, r) * uIntensity;\n    fragColor = vec4(col, 1.0);\n}\n"}};
+const canvas = document.getElementById('glCanvas');
+const gl = canvas.getContext('webgl2');
+const sel = document.getElementById('preset');
+const codeView = document.getElementById('codeView');
+Object.entries(LIB).forEach(([k, v]) => {
+  const o = document.createElement('option');
+  o.value = k; o.textContent = v.title; sel.appendChild(o);
+});
+
+const VS = `#version 300 es
+in vec2 aPos;
+out vec2 vUv;
+void main() { vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }`;
+
+let prog = null;
+function compile(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+  return s;
+}
+function loadPreset(key) {
+  const fsSrc = LIB[key].glsl;
+  codeView.textContent = fsSrc.trim();
+  if (prog) gl.deleteProgram(prog);
+  prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+  gl.linkProgram(prog);
+}
+
+const buf = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+
+function hexToRgb(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return [((n>>16)&255)/255, ((n>>8)&255)/255, (n&255)/255];
+}
+
+sel.addEventListener('change', () => loadPreset(sel.value));
+loadPreset(Object.keys(LIB)[0]);
+
+document.getElementById('exportBtn').onclick = () => {
+  const key = sel.value;
+  const blob = new Blob([LIB[key].glsl], {type: 'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = key + '.glsl';
+  a.click();
+};
+
+let frames = 0, lastFps = performance.now();
+function render(now) {
+  if (canvas.width !== canvas.clientWidth || canvas.height !== canvas.clientHeight) {
+    canvas.width = canvas.clientWidth; canvas.height = canvas.clientHeight;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  }
+  const spd = parseFloat(document.getElementById('speed').value);
+  const inten = parseFloat(document.getElementById('intensity').value);
+  document.getElementById('vSpeed').textContent = spd.toFixed(2);
+  document.getElementById('vInt').textContent = inten.toFixed(2);
+  gl.useProgram(prog);
+  const loc = gl.getAttribLocation(prog, 'aPos');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  gl.uniform1f(gl.getUniformLocation(prog, 'uTime'), now * 0.001);
+  gl.uniform1f(gl.getUniformLocation(prog, 'uSpeed'), spd);
+  gl.uniform1f(gl.getUniformLocation(prog, 'uIntensity'), inten);
+  gl.uniform3fv(gl.getUniformLocation(prog, 'uColorA'), hexToRgb(document.getElementById('colA').value));
+  gl.uniform3fv(gl.getUniformLocation(prog, 'uColorB'), hexToRgb(document.getElementById('colB').value));
+  gl.drawArrays(gl.TRIANGLES, 0, 6);
+  frames++;
+  if (now - lastFps > 1000) {
+    document.getElementById('fpsHud').textContent = frames + ' FPS • WebGL2';
+    frames = 0; lastFps = now;
+  }
+  requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+</script>
+</body>
+</html>
