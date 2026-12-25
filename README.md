@@ -21,7 +21,10 @@ python -m http.server 8080
 
 ## Optional Pro Shader & SFX Packs
 
-Extended Three.js ES module wrappers, Godot 4 `.gdshader` ports, and companion procedural WebAudio WAV packs are hosted at https://indieforge-store.hoaicoder0503.workers.dev.
+Extended Three.js ES module wrappers, Godot 4 `.gdshader` ports, and companion procedural WebAudio WAV packs are available on the [IndieForge Store](https://indieforge-store.hoaicoder0503.workers.dev) with instant USDC (Base / Polygon / Arbitrum) or direct PayPal USD (`hoaicalm@gmail.com`) checkout:
+
+- **ShaderForge Pro Pack ($5.94):** [Storefront (USDC / PayPal)](https://indieforge-store.hoaicoder0503.workers.dev) | [1-Click PayPal USD](https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=hoaicalm%40gmail.com&item_name=ShaderForge+Pro+-+WebGL2+GLSL+Three.js+%26+Godot+4+Pack&amount=5.94&currency_code=USD)
+- **SoundSprite Procedural SFX Pack ($4.74):** [Storefront (USDC / PayPal)](https://indieforge-store.hoaicoder0503.workers.dev) | [1-Click PayPal USD](https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=hoaicalm%40gmail.com&item_name=SoundSprite+-+Procedural+WebAudio+Game+SFX+Pack&amount=4.74&currency_code=USD)
 
 ## License
 
